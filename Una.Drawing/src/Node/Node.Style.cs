@@ -225,6 +225,7 @@ public partial class Node
 
     private void ClearCachedQuerySelectors()
     {
-        RootNode.ClearCachedQuerySelectorsRecursively();
+        // Selectors match against ancestors, so only this subtree's cached results can change.
+        ClearCachedQuerySelectorsRecursively();
     }
 }

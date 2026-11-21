@@ -310,6 +310,10 @@ public partial class Node : IDisposable
         OnDispose?.Invoke(this);
         OnDisposed();
 
+        // Detach first so the descendants' removals don't invalidate the live tree.
+        ParentNode?.ChildNodes.Remove(this);
+        ParentNode = null;
+
         lock (_childNodes) {
             foreach (var child in _childNodes.ToArray()) child.Dispose();
         }
@@ -372,9 +376,6 @@ public partial class Node : IDisposable
 
         _texture?.Dispose();
         _texture = null;
-
-        ParentNode?.ChildNodes.Remove(this);
-        ParentNode = null;
 
         lock (_childNodes) _childNodes = [];
         lock (_classList) _classList.Clear();
@@ -536,7 +537,8 @@ public partial class Node : IDisposable
 
     private void HandleChildListChanged(object? _, NotifyCollectionChangedEventArgs e)
     {
-        ClearCachedQuerySelectors();
+        // Removals from a disposed node can't affect a live tree.
+        if (IsDisposed) return;
 
         switch (e) {
             case { Action: NotifyCollectionChangedAction.Add, NewItems: not null }: {
@@ -573,7 +575,7 @@ public partial class Node : IDisposable
     {
         if (_childNodes.Contains(node)) return;
 
-        node.ParentNode?.RemoveChild(this);
+        node.ParentNode?.RemoveChild(node);
 
         _childNodes.Add(node);
         node.ParentNode = this;
@@ -583,7 +585,7 @@ public partial class Node : IDisposable
     {
         if (_childNodes.Contains(node)) return;
 
-        node.ParentNode?.RemoveChild(this);
+        node.ParentNode?.RemoveChild(node);
 
         _childNodes.Insert(0, node);
         node.ParentNode = this;
@@ -630,7 +632,6 @@ public partial class Node : IDisposable
         if (!_childNodes.Contains(oldChild)) return;
 
         ClearQuerySelectorCache();
-        ClearCachedQuerySelectors();
 
         // Remove the new node from its parent if it has one.
         newChild.ParentNode?.RemoveChild(newChild);
@@ -652,10 +653,11 @@ public partial class Node : IDisposable
     private void OnChildAddedToList(Node node)
     {
         ClearQuerySelectorCache();
-        ClearCachedQuerySelectors();
 
         node.ParentNode?.RemoveChild(node);
         node.ParentNode = this;
+
+        node.ClearCachedQuerySelectorsRecursively();
 
         node.OnSortIndexChanged += SortChildren;
 
@@ -670,22 +672,30 @@ public partial class Node : IDisposable
     private void OnChildRemovedFromList(Node node)
     {
         ClearQuerySelectorCache();
-        ClearCachedQuerySelectors();
 
         node.ParentNode         =  null;
         node.OnSortIndexChanged -= SortChildren;
+
+        // A disposed node is never matched again, so its subtree doesn't need
+        // to be invalidated.
+        if (!node.IsDisposed) node.ClearCachedQuerySelectorsRecursively();
 
         // Changes made while this node was attached were signaled to its
         // previous root, so its own subtree can't be assumed up-to-date.
         node._mustComputeBounds = true;
 
-        SortChildren();
         OnChildRemoved?.Invoke(node);
     }
 
     private void SortChildren()
     {
         if (_childNodes.Count < 2) return;
+
+        // In-order appends are the common case.
+        if (IsSortedBySortIndex()) {
+            SignalReflow();
+            return;
+        }
 
         // Stable sort based on SortIndex. This code is only executed when
         // nodes are added or removed from the node list, or when the
@@ -696,6 +706,15 @@ public partial class Node : IDisposable
         _childNodes.CollectionChanged += HandleChildListChanged;
 
         SignalReflow();
+    }
+
+    private bool IsSortedBySortIndex()
+    {
+        for (var i = 1; i < _childNodes.Count; i++) {
+            if (_childNodes[i - 1].SortIndex > _childNodes[i].SortIndex) return false;
+        }
+
+        return true;
     }
 
     [GeneratedRegex("^[A-Za-z]{1}[A-Za-z0-9_-]+$")]
