@@ -148,6 +148,25 @@ internal class ImageGenerator : IGenerator
             return TextureLoader.LoadIcon(node.ComputedStyle.IconId.Value);
         }
 
+        if (node.ComputedStyle.ImagePath is not null) {
+            SKImage? full = TextureLoader.LoadTexture(node.ComputedStyle.ImagePath);
+            if (full == null) return null;
+
+            int cols = node.ComputedStyle.ImagePathCols ?? 0;
+            int rows = node.ComputedStyle.ImagePathRows ?? 0;
+            int cell = node.ComputedStyle.ImagePathCell ?? 0;
+
+            if (cols > 0 && rows > 0) {
+                int cellW  = full.Width / cols;
+                int cellH  = full.Height / rows;
+                int col    = cell % cols;
+                int row    = cell / cols;
+                return full.Subset(new SKRectI(col * cellW, row * cellH, (col + 1) * cellW, (row + 1) * cellH));
+            }
+
+            return full;
+        }
+
         if (!string.IsNullOrWhiteSpace(node.ComputedStyle.UldResource) && node.ComputedStyle is
             { UldPartsId: not null, UldPartId: not null }) {
             var uld = TextureLoader.LoadUld(

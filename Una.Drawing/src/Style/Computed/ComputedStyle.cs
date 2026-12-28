@@ -227,6 +227,18 @@ public partial struct ComputedStyle
     /// <inheritdoc cref="Style.UldStyle"/>
     public UldStyle? UldStyle { get; set; }
 
+    /// <inheritdoc cref="Style.ImagePath"/>
+    public string? ImagePath;
+
+    /// <inheritdoc cref="Style.ImagePathCols"/>
+    public int? ImagePathCols;
+
+    /// <inheritdoc cref="Style.ImagePathRows"/>
+    public int? ImagePathRows;
+
+    /// <inheritdoc cref="Style.ImagePathCell"/>
+    public int? ImagePathCell;
+
     internal PaintStyleSnapshot  PaintStyleSnapshot;
     internal LayoutStyleSnapshot LayoutStyleSnapshot;
 

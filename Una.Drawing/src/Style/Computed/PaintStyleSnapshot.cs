@@ -73,6 +73,10 @@ internal struct PaintStyleSnapshot
     internal int?               UldPartsId;
     internal int?               UldPartId;
     internal UldStyle?          UldStyle;
+    internal uint               ImagePathCrc;
+    internal int?               ImagePathCols;
+    internal int?               ImagePathRows;
+    internal int?               ImagePathCell;
     internal bool               IsAntialiased;
 
     internal static PaintStyleSnapshot Create(ref ComputedStyle style)
@@ -146,6 +150,10 @@ internal struct PaintStyleSnapshot
             UldPartsId                    = style.UldPartsId,
             UldPartId                     = style.UldPartId,
             UldStyle                      = style.UldStyle,
+            ImagePathCrc                  = Crc32.Get(style.ImagePath ?? ""),
+            ImagePathCols                 = style.ImagePathCols,
+            ImagePathRows                 = style.ImagePathRows,
+            ImagePathCell                 = style.ImagePathCell,
         };
     }
 

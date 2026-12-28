@@ -15,7 +15,8 @@ public partial struct ComputedStyle
                || BitmapFontIcon is not null
                || ImageBytes is not null
                || DropShadow != Vector4.Zero
-               || (!string.IsNullOrWhiteSpace(UldResource) && UldPartsId.HasValue && UldPartId.HasValue);
+               || (!string.IsNullOrWhiteSpace(UldResource) && UldPartsId.HasValue && UldPartId.HasValue)
+               || !string.IsNullOrWhiteSpace(ImagePath);
     }
 
     internal CommitResult Commit(ref ComputedStyle previous)
