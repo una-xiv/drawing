@@ -41,44 +41,12 @@ public class DrawingLib
         DebugLogger.Writer = DalamudServices.PluginLog;
 #endif
 
-        // Use the Noto Sans font that comes with Dalamud as the default font,
-        // as it supports a wide range of characters, including Japanese.
-        FontRegistry.SetNativeFontFamily(
-            0,
-            new FileInfo(
-                Path.Combine(
-                    pluginInterface.DalamudAssetDirectory.FullName,
-                    "UIRes",
-                    "NotoSansKR-Regular.otf"
-                )
-            ),
-            0
-        );
+        string uiRes = Path.Combine(pluginInterface.DalamudAssetDirectory.FullName, "UIRes");
 
-        FontRegistry.SetNativeFontFamily(
-            1,
-            new FileInfo(
-                Path.Combine(
-                    pluginInterface.DalamudAssetDirectory.FullName,
-                    "UIRes",
-                    "Inconsolata-Regular.ttf"
-                )
-            ),
-            0
-        );
-
-        FontRegistry.SetNativeFontFamily(
-            2,
-            new FileInfo(
-                Path.Combine(
-                    pluginInterface.DalamudAssetDirectory.FullName,
-                    "UIRes",
-                    "FontAwesomeFreeSolid.otf"
-                )
-            ),
-            0
-        );
-
+        // Dalamud CN ships a CJK collection with Simplified Chinese at index 2.
+        FontRegistry.SetBundledFont(0, uiRes, "NotoSansKR-Regular.otf", "NotoSansCJK-Regular.ttc", 2);
+        FontRegistry.SetNativeFontFamily(1, new FileInfo(Path.Combine(uiRes, "Inconsolata-Regular.ttf")));
+        FontRegistry.SetBundledFont(2, uiRes, "FontAwesomeFreeSolid.otf", "FontAwesome710FreeSolid.otf");
         FontRegistry.SetNativeFontFamily(3, "Arial");
 
         if (GameGlyphProvider.GlyphsFile.Exists) {

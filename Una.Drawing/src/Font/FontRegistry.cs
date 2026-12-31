@@ -86,6 +86,28 @@ public static class FontRegistry
         FontChanged?.Invoke();
     }
 
+    internal static void SetBundledFont(uint id, string directory, string preferred, string fallback, int faceIndex = 0)
+    {
+        FileInfo file = new(Path.Combine(directory, preferred));
+        if (file.Exists) {
+            SetNativeFontFamily(id, file);
+            return;
+        }
+
+        string path = Path.Combine(directory, fallback);
+        SKTypeface? face = File.Exists(path) ? SKTypeface.FromFile(path, faceIndex) : null;
+        if (face == null) {
+            DalamudServices.PluginLog.Warning($"Could not load {preferred} or {fallback}. Using Arial for font {id}.");
+            SetNativeFontFamily(id, "Arial");
+            return;
+        }
+
+        if (Fonts.TryGetValue(id, out IFont? existingFont)) existingFont.Dispose();
+
+        Fonts[id] = new DynamicFont(face, Glyphs, 0);
+        FontChanged?.Invoke();
+    }
+
     internal static void SetupGlyphFont()
     {
         Glyphs = SKTypeface.FromFile(GameGlyphProvider.GlyphsFile.FullName);
