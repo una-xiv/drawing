@@ -150,7 +150,35 @@ public partial class Style
     /// </remarks>
     public int? UldPartId { get => _uldPartId; set => Set(ref _uldPartId, value); }
     private int? _uldPartId;
-    
+
+    /// <summary>
+    /// A direct game texture path (e.g. "ui/uld/SomeFile_hr1.tex") to be
+    /// displayed in the node, without any ULD part mapping.
+    /// </summary>
+    public string? ImagePath { get => _imagePath; set => Set(ref _imagePath, value); }
+    private string? _imagePath;
+
+    /// <summary>
+    /// The number of columns in the texture atlas defined by <see cref="ImagePath"/>.
+    /// When set together with <see cref="ImagePathRows"/> and <see cref="ImagePathCell"/>,
+    /// only the corresponding cell is rendered.
+    /// </summary>
+    public int? ImagePathCols { get => _imagePathCols; set => Set(ref _imagePathCols, value); }
+    private int? _imagePathCols;
+
+    /// <summary>
+    /// The number of rows in the texture atlas defined by <see cref="ImagePath"/>.
+    /// </summary>
+    public int? ImagePathRows { get => _imagePathRows; set => Set(ref _imagePathRows, value); }
+    private int? _imagePathRows;
+
+    /// <summary>
+    /// The zero-based cell index (left-to-right, top-to-bottom) within the
+    /// texture atlas defined by <see cref="ImagePath"/>.
+    /// </summary>
+    public int? ImagePathCell { get => _imagePathCell; set => Set(ref _imagePathCell, value); }
+    private int? _imagePathCell;
+
     /// <summary>
     /// Adds a drop shadow to an image.
     /// The elements of the vector are defined as follows:

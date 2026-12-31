@@ -201,6 +201,10 @@ internal static class ComputedStyleFactory
         cs.UldPartsId                = style.UldPartsId ?? cs.UldPartsId;
         cs.UldPartId                 = style.UldPartId ?? cs.UldPartId;
         cs.UldStyle                  = style.UldStyle ?? cs.UldStyle;
+        cs.ImagePath                 = style.ImagePath ?? cs.ImagePath;
+        cs.ImagePathCols             = style.ImagePathCols ?? cs.ImagePathCols;
+        cs.ImagePathRows             = style.ImagePathRows ?? cs.ImagePathRows;
+        cs.ImagePathCell             = style.ImagePathCell ?? cs.ImagePathCell;
     }
 
     /// <summary>
